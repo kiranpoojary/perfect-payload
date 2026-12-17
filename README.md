@@ -125,9 +125,9 @@ Every error includes:
 - [Validation Rules](#validation-rules)
 - [Transformations and Sanitization](#transformations-and-sanitization)
 - [Nested Objects and Arrays](#array-size-and-nested-validation)
-- [Custom Validators](#custom-validators)
+- [Custom Validators](#customvalidator)
 - [Asynchronous Validation](#asynchronous-validation)
-- [Structured and Pretty Errors](#pretty-errors)
+- [Structured and Pretty Errors](#framework-aware-error-paths)
 - [Express Integration](#express-integration)
 - [Fastify Integration](#fastify-integration)
 - [Validation Options](#options)
@@ -577,6 +577,7 @@ headers.x-request-id
 params.userId
 query.page
 body.email
+body.product.price
 ```
 
 A generated pretty error can therefore look like:
