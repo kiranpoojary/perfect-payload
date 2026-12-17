@@ -1,57 +1,139 @@
 # perfect-payload
 
-A lightweight JavaScript library for validating, transforming, and sanitizing API and JSON payloads. `perfect-payload` provides structured validation errors, exact nested field paths, synchronous and asynchronous custom validation, transformations, nested object/array validation, unknown-field handling, and ready-to-use Express and Fastify integrations. The package is designed to stay simple and lightweight, with no Express or Fastify runtime dependency.
+### Validate. Transform. Sanitize.
 
-## Highlights
+**A lightweight, TypeScript-first payload validation library for Node.js APIs.**
 
-- Lightweight, rule-based payload validation
-- TypeScript-first package with built-in declarations — no separate `@types/perfect-payload`
-- Structured errors with stable machine-readable error codes
-- Exact nested paths such as `profile.email` and `products[1].quantity`
-- Recursive `objectAttr` and `elementConstraints` validation
-- Array constraints with `minItems` and `maxItems`
-- Built-in `trim`, `lowercase`, and `uppercase` transformations
-- Custom synchronous `transform(value, payload)`
-- Array-element transforms with `transform(value, index, payload)`
-- Deterministic validation precedence independent of rule-property order
-- Synchronous custom validators with `perfectPayload()`
-- Synchronous or asynchronous custom validators with `perfectPayloadAsync()`
-- Configurable unknown-field handling: `strip`, `allow`, or `reject`
-- Optional simplified errors with `prettyErrors`
-- Express middleware integration
-- Fastify hook integration
-- Validate `headers`, `params`, `query`, and `body`
-- Aggregated validation errors across request sources
-- Framework-aware error paths such as `body.email` and `params.userId`
-- Transformed values returned through `validatedPayload`
-- Original input payload/request data is not mutated
-- Zero Express or Fastify runtime dependency
-- Legacy `perfectPayloadV1()` retained during the migration period
+Validate incoming payloads, transform values, sanitize unknown fields, and return structured errors — all with a simple, rule-based API.
 
-## Quick Links
+Build cleaner and more predictable APIs without adding heavyweight framework dependencies.
 
-- [Installation](#installation)
-- [Basic Usage](#basic-usage)
-- [Public API](#public-api)
-- [TypeScript](#typescript)
-- [Options](#options)
-- [Pretty Errors](#prettyerrors)
+[![npm version](https://img.shields.io/npm/v/perfect-payload)](https://www.npmjs.com/package/perfect-payload)
+[![npm downloads](https://img.shields.io/npm/dm/perfect-payload)](https://www.npmjs.com/package/perfect-payload)
+[![License](https://img.shields.io/npm/l/perfect-payload)](./LICENSE)
+
+## Why perfect-payload?
+
+- **Simple rule-based validation** — define validation rules without complex schemas.
+- **TypeScript-first** — built-in type declarations and typed validation results.
+- **Structured errors** — get exact field paths, stable error codes, and readable messages.
+- **Transform and sanitize** — trim, normalize, transform values, and control unknown fields.
+- **Nested validation** — validate deeply nested objects and arrays with precise error paths.
+- **Sync and async validation** — support custom synchronous and asynchronous validators.
+- **Framework integrations** — ready-to-use Express middleware and Fastify hooks.
+- **Lightweight** — no Express or Fastify runtime dependency.
+
+## Installation
+
+```bash
+npm install perfect-payload
+```
+
+## Quick Start
+
+Validate an incoming API payload with a simple set of rules.
+
+```js
+import { perfectPayload } from "perfect-payload";
+
+const payload = {
+  name: " Kiran ",
+  email: " KIRAN@EXAMPLE.COM ",
+  age: 29,
+  role: "developer",
+};
+
+const rules = {
+  name: {
+    mandatory: true,
+    type: "string",
+    trim: true,
+  },
+  email: {
+    mandatory: true,
+    type: "email",
+    trim: true,
+    lowercase: true,
+  },
+  age: {
+    mandatory: true,
+    type: "number",
+    min: 18,
+  },
+};
+
+const result = perfectPayload(payload, rules);
+
+if (result.valid) {
+  console.log(result.validatedPayload);
+} else {
+  console.log(result.errors);
+}
+```
+
+### Successful Result
+
+```json
+{
+  "statusCode": 200,
+  "valid": true,
+  "validatedPayload": {
+    "name": "Kiran",
+    "email": "kiran@example.com",
+    "age": 29
+  }
+}
+```
+
+Notice that:
+
+- Whitespace is removed from `name` and `email`.
+- Email is converted to lowercase.
+- The unknown `role` field is stripped by default.
+- The original input payload remains unchanged.
+
+### Structured Validation Errors
+
+When validation fails, you get actionable errors:
+
+```json
+{
+  "statusCode": 400,
+  "valid": false,
+  "message": "One or more attribute values are invalid",
+  "errors": [
+    {
+      "path": "email",
+      "code": "INVALID_EMAIL",
+      "message": "Invalid email format for attribute email"
+    }
+  ]
+}
+```
+
+Every error includes:
+
+- `path` — the exact field that failed.
+- `code` — a machine-readable error code.
+- `message` — a human-readable explanation.
+
+---
+
+## Explore the Documentation
+
+- [TypeScript Support](#typescript)
+- [Validation Rules](#validation-rules)
+- [Transformations and Sanitization](#transformations-and-sanitization)
+- [Nested Objects and Arrays](#array-size-and-nested-validation)
+- [Custom Validators](#custom-validators)
+- [Asynchronous Validation](#asynchronous-validation)
+- [Structured and Pretty Errors](#pretty-errors)
 - [Express Integration](#express-integration)
 - [Fastify Integration](#fastify-integration)
-- [Framework Request Validation](#framework-request-validation)
-- [Unknown Field Handling](#unknown-field-handling)
-- [Synchronous vs Asynchronous Validation](#synchronous-vs-asynchronous-validation)
-- [Validation Rules](#validation-rules)
-- [Validation Precedence](#validation-precedence)
-- [Array Size and Nested Validation](#array-size-and-nested-validation)
-- [Transformations and Sanitization](#transformations-and-sanitization)
-- [Custom Validators](#customvalidator)
-- [Asynchronous Validation](#asynchronous-validation)
+- [Validation Options](#options)
 - [Error Codes](#error-codes)
-- [Custom Error Messages](#custom-error-messages)
-- [Nested Objects and Array Field Paths](#nested-objects-and-array-field-paths)
-- [Examples and Usage](#examples-and-usage)
-- [Legacy API](#legacy-api)
+
+---
 
 ## What's New in v2.0.0
 
